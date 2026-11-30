@@ -9,6 +9,7 @@ Pod::Spec.new do |s|
   s.source           = { :path => '.' }
   s.ios.deployment_target = '16.0'
   s.swift_version = '5.9'
+  s.dependency 'Flutter'
   s.source_files = 'Classes/**/*'
   s.frameworks = 'VisionKit', 'Vision', 'UIKit'
 end
