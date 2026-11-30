@@ -2,29 +2,25 @@ package dev.flutterdocreader.flutter_doc_reader
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Rect
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.FileProvider
-import com.google.android.gms.mlkit.documents.DocumentScanner
-import com.google.android.gms.mlkit.documents.GmsDocumentScanning
-import com.google.android.gms.mlkit.documents.GmsDocumentScanningOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.PluginRegistry
 import java.io.File
 
 /** Flutter plugin entry point. */
 class FlutterDocReaderPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler,
-    EventChannel.StreamHandler {
+    EventChannel.StreamHandler, PluginRegistry.ActivityResultListener {
     private lateinit var methods: MethodChannel
     private lateinit var events: EventChannel
     private var activity: Activity? = null
-    private var launcher: ActivityResultLauncher<Intent>? = null
+    private var activityBinding: ActivityPluginBinding? = null
     private var pending: MethodChannel.Result? = null
     private var eventSink: EventChannel.EventSink? = null
 
@@ -35,11 +31,20 @@ class FlutterDocReaderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
     }
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity
-        launcher = binding.activityResultRegistry.register("flutter_doc_reader_scan", ActivityResultContracts.StartActivityForResult()) { result -> onScanResult(result) }
+        activityBinding = binding
+        binding.addActivityResultListener(this)
     }
-    override fun onDetachedFromActivityForConfigChanges() { activity = null; launcher = null }
+    override fun onDetachedFromActivityForConfigChanges() {
+        activityBinding?.removeActivityResultListener(this)
+        activityBinding = null
+        activity = null
+    }
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
-    override fun onDetachedFromActivity() { activity = null; launcher = null }
+    override fun onDetachedFromActivity() {
+        activityBinding?.removeActivityResultListener(this)
+        activityBinding = null
+        activity = null
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
