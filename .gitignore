@@ -44,3 +44,4 @@ Flutter/ephemeral/
 # OS files
 .DS_Store
 Thumbs.db
+example/android/.kotlin/sessions/kotlin-compiler-*.salive
