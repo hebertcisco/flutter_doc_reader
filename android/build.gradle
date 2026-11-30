@@ -12,6 +12,13 @@ android {
     namespace 'dev.flutterdocreader.flutter_doc_reader'
     compileSdk 35
     defaultConfig { minSdk 21 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+    }
 }
 dependencies {
     implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'
