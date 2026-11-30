@@ -21,8 +21,11 @@ public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "scanDocument": scan(call.arguments as? [String: Any] ?? [:], result)
-    case "startLiveScan": startLive(call.arguments as? [String: Any] ?? [:], result)
-    case "stopLiveScan": stopLive(); result(nil)
+    case "startLiveScan":
+      let options = call.arguments as? [String: Any] ?? [:]
+      Task { @MainActor in self.startLive(options, result) }
+    case "stopLiveScan":
+      Task { @MainActor in self.stopLive(); result(nil) }
     default: result(FlutterMethodNotImplemented)
     }
   }
@@ -70,6 +73,7 @@ public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     } catch { controller.dismiss(animated: true); scanResult?(FlutterError(code: "scan_failed", message: error.localizedDescription, details: nil)); scanResult = nil }
   }
   private var wantsPdf = false
+  @MainActor
   private func startLive(_ options: [String: Any], _ result: @escaping FlutterResult) {
     guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable else { result(FlutterError(code: "scanner_unavailable", message: "Live text scanner unavailable on this device", details: nil)); return }
     guard let presenter = presenter() else { result(FlutterError(code: "unavailable", message: "No foreground view controller", details: nil)); return }
@@ -81,13 +85,16 @@ public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     liveController = scanner; liveSessionId = UUID().uuidString; scanner.delegate = self
     presenter.present(scanner, animated: true) { do { try scanner.startScanning(); result(self.liveSessionId) } catch { self.liveController = nil; result(FlutterError(code: "permission_denied", message: error.localizedDescription, details: nil)) } }
   }
+  @MainActor
   private func stopLive() { liveController?.stopScanning(); liveController?.dismiss(animated: true); liveController = nil; liveSessionId = nil; eventSink?(FlutterEndOfEventStream); eventSink = nil }
   public func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(addedItems) }
   public func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(updatedItems) }
   private func emit(_ items: [RecognizedItem]) {
     for item in items {
       let box = item.bounds
-      let bounds = [box.minX, box.minY, box.maxX, box.maxY]
+      let xs = [box.topLeft.x, box.topRight.x, box.bottomLeft.x, box.bottomRight.x]
+      let ys = [box.topLeft.y, box.topRight.y, box.bottomLeft.y, box.bottomRight.y]
+      let bounds = [xs.min() ?? 0, ys.min() ?? 0, xs.max() ?? 0, ys.max() ?? 0]
       switch item {
       case .text(let text): eventSink?(["kind": "text", "value": text.transcript, "bounds": bounds])
       case .barcode(let code): if let value = code.payloadStringValue { eventSink?(["kind": "barcode", "value": value, "bounds": bounds, "format": "unknown"]) }
