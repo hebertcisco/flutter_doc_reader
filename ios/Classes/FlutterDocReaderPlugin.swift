@@ -87,14 +87,19 @@ public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
   }
   @MainActor
   private func stopLive() { liveController?.stopScanning(); liveController?.dismiss(animated: true); liveController = nil; liveSessionId = nil; eventSink?(FlutterEndOfEventStream); eventSink = nil }
-  public func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(addedItems) }
-  public func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(updatedItems) }
-  private func emit(_ items: [RecognizedItem]) {
+  public func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(addedItems, in: dataScanner.view.bounds.size) }
+  public func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { emit(updatedItems, in: dataScanner.view.bounds.size) }
+  // Bounds are view points; normalize to 0...1 so they match the Dart/Android contract.
+  private func emit(_ items: [RecognizedItem], in size: CGSize) {
     for item in items {
       let box = item.bounds
       let xs = [box.topLeft.x, box.topRight.x, box.bottomLeft.x, box.bottomRight.x]
       let ys = [box.topLeft.y, box.topRight.y, box.bottomLeft.y, box.bottomRight.y]
-      let bounds = [xs.min() ?? 0, ys.min() ?? 0, xs.max() ?? 0, ys.max() ?? 0]
+      let w = max(size.width, 1), h = max(size.height, 1)
+      let bounds = [
+        Double((xs.min() ?? 0) / w), Double((ys.min() ?? 0) / h),
+        Double((xs.max() ?? 0) / w), Double((ys.max() ?? 0) / h),
+      ]
       switch item {
       case .text(let text): eventSink?(["kind": "text", "value": text.transcript, "bounds": bounds])
       case .barcode(let code): if let value = code.payloadStringValue { eventSink?(["kind": "barcode", "value": value, "bounds": bounds, "format": "unknown"]) }
