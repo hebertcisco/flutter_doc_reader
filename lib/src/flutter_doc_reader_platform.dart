@@ -27,7 +27,7 @@ class FlutterDocReader {
     final sessionId = await _methods.invokeMethod<String>(
       'startLiveScan', options.toMap(),
     );
-    if (sessionId == null) throw const PlatformException(code: 'unavailable');
+    if (sessionId == null) throw PlatformException(code: 'unavailable');
     final events = _liveEvents ??= _events.receiveBroadcastStream().map((event) {
       return LiveScanEvent.fromMap(Map<Object?, Object?>.from(event as Map));
     });
