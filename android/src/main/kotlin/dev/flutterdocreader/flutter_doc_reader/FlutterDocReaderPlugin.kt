@@ -3,7 +3,7 @@ package dev.flutterdocreader.flutter_doc_reader
 import android.app.Activity
 import android.content.Intent
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -70,14 +70,14 @@ class FlutterDocReaderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
         if (pending != null) { result.error("busy", "A scan is already active", null); return }
         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
         val mode = when (args["androidScannerMode"] as? String) {
-            "base" -> GmsDocumentScanningOptions.SCANNER_MODE_BASE
-            "baseWithFilter" -> GmsDocumentScanningOptions.SCANNER_MODE_BASE_WITH_FILTER
-            else -> GmsDocumentScanningOptions.SCANNER_MODE_FULL
+            "base" -> GmsDocumentScannerOptions.SCANNER_MODE_BASE
+            "baseWithFilter" -> GmsDocumentScannerOptions.SCANNER_MODE_BASE_WITH_FILTER
+            else -> GmsDocumentScannerOptions.SCANNER_MODE_FULL
         }
         pendingOptionsPdf = args["exportPdf"] as? Boolean ?: false
-        val formats = if (pendingOptionsPdf) intArrayOf(GmsDocumentScanningOptions.RESULT_FORMAT_JPEG, GmsDocumentScanningOptions.RESULT_FORMAT_PDF)
-            else intArrayOf(GmsDocumentScanningOptions.RESULT_FORMAT_JPEG)
-        val optionsBuilder = GmsDocumentScanningOptions.Builder()
+        val formats = if (pendingOptionsPdf) intArrayOf(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG, GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+            else intArrayOf(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+        val optionsBuilder = GmsDocumentScannerOptions.Builder()
             .setScannerMode(mode)
             .setGalleryImportAllowed(args["galleryImport"] as? Boolean ?: true)
             .setResultFormats(formats[0], *formats.drop(1).toIntArray())
