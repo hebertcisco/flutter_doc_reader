@@ -1,0 +1,15 @@
+name: flutter_doc_reader_example
+description: Example app for flutter_doc_reader.
+publish_to: none
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_doc_reader:
+    path: ../
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

@@ -1,0 +1,46 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.dill
+*.snapshot
+
+# Flutter plugin generated files
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Android
+.gradle/
+local.properties
+*.iml
+captures/
+.cxx/
+*.keystore
+key.properties
+
+# iOS / CocoaPods
+Pods/
+.symlinks/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+!default.mode1v3
+!default.mode2v3
+!default.perspectivev3
+Flutter/ephemeral/
+
+# IDEs
+.idea/
+.vscode/
+.fleet/
+
+# OS files
+.DS_Store
+Thumbs.db

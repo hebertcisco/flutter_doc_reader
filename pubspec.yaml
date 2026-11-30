@@ -1,0 +1,28 @@
+name: flutter_doc_reader
+description: Native document scanning and live text and barcode recognition for Flutter.
+version: 0.1.0
+repository: https://github.com/hebertcisco/flutter_doc_reader
+issue_tracker: https://github.com/hebertcisco/flutter_doc_reader/issues
+topics:
+  - document-scanner
+  - ml-kit
+  - visionkit
+  - barcode
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.flutterdocreader.flutter_doc_reader
+        pluginClass: FlutterDocReaderPlugin
+      ios:
+        pluginClass: FlutterDocReaderPlugin
