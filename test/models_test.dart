@@ -29,6 +29,7 @@ void main() {
   });
 
   test('platform errors retain their native error code', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     const channel = MethodChannel('flutter_doc_reader/methods');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
