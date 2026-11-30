@@ -3,7 +3,7 @@ import UIKit
 import VisionKit
 import Vision
 
-public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, VNDocumentCameraViewControllerDelegate {
+public class FlutterDocReaderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, VNDocumentCameraViewControllerDelegate, DataScannerViewControllerDelegate {
   private var method: FlutterMethodChannel!
   private var eventSink: FlutterEventSink?
   private var scanResult: FlutterResult?
